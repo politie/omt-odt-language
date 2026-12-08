@@ -121,7 +121,7 @@
         "@typescript-eslint/parser": "^5.62.0",
         "chai": "^4.3.10",
         "eslint": "^8.55.0",
-        "markdownlint-cli": "^0.32.2",
+        "markdownlint-cli": "^0.50.1",
         "merge-options": "^3.0.4",
         "mocha": "^11.1.0",
         "rimraf": "^3.0.2",
