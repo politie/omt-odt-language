@@ -28,7 +28,7 @@ jobs:
 
       - name: Bump version
         id: lib-bump
-        uses: phips28/gh-action-bump-version@v12
+        uses: phips28/gh-action-bump-version@v12.0.2
         with:
           tag-prefix: 'v'
           commit-message: '[CI/CD]: bump to {{version}}'
