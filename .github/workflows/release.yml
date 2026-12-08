@@ -5,7 +5,7 @@ on:
     branches: [main]
 
 env:
-  NODE_VERSION: 24.x
+  NODE_VERSION: 26.x
 
 jobs:
   bump-version:
@@ -16,7 +16,7 @@ jobs:
       tag-name: ${{ steps.lib-bump.outputs.newTag }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # This is a fine-grained Github personal access token
           # for resource owner "politie" (needs admin approval)
@@ -28,7 +28,7 @@ jobs:
 
       - name: Bump version
         id: lib-bump
-        uses: phips28/gh-action-bump-version@v11.0.4
+        uses: phips28/gh-action-bump-version@v12
         with:
           tag-prefix: 'v'
           commit-message: '[CI/CD]: bump to {{version}}'
@@ -46,12 +46,12 @@ jobs:
       id-token: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.bump-version.outputs.tag-name }}
 
       - name: Use node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -68,7 +68,14 @@ jobs:
         run: npx @vscode/vsce publish --oidc --no-git-tag-version
 
       - name: Release on Github
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
+          # This is a fine-grained Github personal access token
+          # for resource owner "politie" (needs admin approval)
+          # and only repository "politie/omt-odt-language"
+          # with the following "Repository permissions":
+          # - "Contents" (Access: Read and write),
+          # - "Metadata" (Access: Read-only, this is mandatory).
+          token: ${{ secrets.WORKFLOW_GITHUB_TOKEN }}
           files: '*.vsix'
           tag_name: ${{ needs.bump-version.outputs.tag-name }}
