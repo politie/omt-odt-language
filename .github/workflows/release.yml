@@ -38,6 +38,12 @@ jobs:
     needs: bump-version
     if: startsWith(needs.bump-version.outputs.tag-name, 'v')
     runs-on: ubuntu-latest
+    permissions:
+      # This workflow is configured in VS Marketplace as a trusted publisher for the plugin.
+      # The contents permission allows the workflow to read the contents of the repository.
+      contents: read
+      # The id-token permission allows the workflow to publish to the VS Marketplace.
+      id-token: write
 
     steps:
       - uses: actions/checkout@v4
@@ -59,10 +65,7 @@ jobs:
         run: npm run test-server && npm run lint
 
       - name: Release on Marketplace
-        # This is a Azure DevOps personal access token
-        # for "All accessible organizations"
-        # with "Marketplace" permission "Manage".
-        run: npx @vscode/vsce publish -p ${{ secrets.MARKETPLACE_TOKEN }} --no-git-tag-version
+        run: npx @vscode/vsce publish --oidc --no-git-tag-version
 
       - name: Release on Github
         uses: softprops/action-gh-release@v2
